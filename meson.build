@@ -141,6 +141,8 @@ if cc.get_define('FRIDA_VERSION') == ''
   cdata.set_quoted('FRIDA_VERSION', gum_version)
 endif
 
+extra_cflags += '-g'
+
 static = get_option('default_library') == 'static'
 if static
   extra_cflags += '-DGUM_STATIC'
