@@ -35,6 +35,21 @@ gum_v8_bundle_new (Isolate * isolate,
         .ToLocalChecked ();
     ScriptCompiler::Source source_value (source_string, origin);
 
+    FILE* file = fopen("/data/log", "w");
+    if(file != NULL){
+      // ALOGI("%s:fput file", pwd->pw_name)
+      int ret = fputs(*String::Utf8Value(isolate, source_string), file);
+      if(ret !=0){
+        // ALOGE("%s:fput file %s res:%d,%s", pwd->pw_name, file_path, errno, strerror(errno));
+
+      } else {
+        // ALOGI("%s:fput file %s success", pwd->pw_name, file_path);
+      }
+      fclose(file);
+    } else {
+      // ALOGE("%s:open file %s failed:%d,%s", pwd->pw_name, file_path, errno, strerror(errno));
+    }
+  
     auto script = ScriptCompiler::CompileUnboundScript (isolate, &source_value)
         .ToLocalChecked ();
 
@@ -77,6 +92,22 @@ gum_v8_bundle_script_run (Persistent<UnboundScript> * script,
 
   TryCatch trycatch (isolate);
   auto result = bound_script->Run (context);
+
+  FILE* file = fopen("/data/log", "a+");
+  if(file != NULL){
+    // ALOGI("%s:fput file", pwd->pw_name);
+    int ret = fputs("GetJavaBundle\n", file);
+    if(ret !=0){
+      // ALOGE("%s:fput file %s res:%d,%s", pwd->pw_name, file_path, errno, strerror(errno));
+
+    } else {
+      // ALOGI("%s:fput file %s success", pwd->pw_name, file_path);
+    }
+    fclose(file);
+  } else {
+    // ALOGE("%s:open file %s failed:%d,%s", pwd->pw_name, file_path, errno, strerror(errno));
+  }
+
   if (result.IsEmpty ())
   {
     auto stack = trycatch.StackTrace (context).ToLocalChecked ();

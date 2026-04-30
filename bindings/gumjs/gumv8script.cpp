@@ -11,6 +11,8 @@
 #include "gumv8script-priv.h"
 #include "gumv8script-runtime.h"
 #include "gumv8value.h"
+#include "gumv8macros.h"
+#include "gumv8scope.h"
 
 #include <cstring>
 
@@ -20,6 +22,7 @@
 using namespace v8;
 using namespace v8_inspector;
 
+#define GUMJS_MODULE_NAME Core
 typedef void (* GumUnloadNotifyFunc) (GumV8Script * self, gpointer user_data);
 
 enum
@@ -495,6 +498,35 @@ gum_v8_script_set_property (GObject * object,
   }
 }
 
+GumV8Script * tmp_self;
+Isolate * tmp_isolate;
+Local<Context> tmp_context;
+GError ** tmp_error;
+
+GUMJS_DECLARE_FUNCTION (gumjs_script2_find_source_map)
+
+static const GumV8Function gumjs_script2_functions[] =
+{
+  { "eval", gumjs_script2_find_source_map },
+  { NULL, NULL }
+};
+
+GError * error = NULL;
+
+GUMJS_DEFINE_FUNCTION (gumjs_script2_find_source_map)
+{
+  gchar* source;
+  if (!_gum_v8_args_parse (args, "s", &source))
+  return;
+
+  tmp_self->source = source;
+  int debug_flag = 1;
+  time_t currentTime = time(NULL);
+  while(debug_flag && time(NULL)-currentTime<60 );
+  gum_v8_script_compile (tmp_self, tmp_isolate, tmp_context, tmp_error);
+}
+
+
 gboolean
 gum_v8_script_create_context (GumV8Script * self,
                               GError ** error)
@@ -523,6 +555,13 @@ gum_v8_script_create_context (GumV8Script * self,
     _gum_v8_checksum_init (&self->checksum, &self->core, global_templ);
     _gum_v8_stream_init (&self->stream, &self->core, global_templ);
     _gum_v8_socket_init (&self->socket, &self->core, global_templ);
+
+
+    auto module = External::New (isolate, self);
+    auto script2_module = _gum_v8_create_module ("Script2", global_templ, isolate);
+    _gum_v8_module_add (module, script2_module, gumjs_script2_functions, (&self->core)->isolate);
+
+
 #ifdef HAVE_SQLITE
     _gum_v8_database_init (&self->database, &self->core, global_templ);
 #endif
@@ -569,6 +608,11 @@ gum_v8_script_create_context (GumV8Script * self,
     _gum_v8_code_writer_realize (&self->code_writer);
     _gum_v8_code_relocator_realize (&self->code_relocator);
     _gum_v8_stalker_realize (&self->stalker);
+
+    tmp_self = self;
+    tmp_isolate = isolate;
+    tmp_context = context;
+    tmp_error = error;
 
     self->program = gum_v8_script_compile (self, isolate, context, error);
   }

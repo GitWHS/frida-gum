@@ -361,7 +361,7 @@ if gir.found()
     install: true,
   )
 endif
-extra_cflags += '-g'
+
 gum_dep = declare_dependency(link_with: gum,
   include_directories: gum_incdirs,
   compile_args: extra_cflags,

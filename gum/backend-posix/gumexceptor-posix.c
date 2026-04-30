@@ -232,12 +232,38 @@ gum_exceptor_backend_attach (GumExceptorBackend * self)
 {
   GumInterceptor * interceptor = self->interceptor;
   const gint handled_signals[] = {
-    SIGABRT,
-    SIGSEGV,
-    SIGBUS,
+    SIGHUP,
+    SIGINT,
+    SIGQUIT,
     SIGILL,
-    SIGFPE,
     SIGTRAP,
+    SIGABRT,
+    SIGIOT,
+    SIGBUS,
+    SIGFPE,
+    SIGKILL,
+    SIGUSR1,
+    SIGSEGV,
+    SIGUSR2,
+    SIGPIPE,
+    SIGALRM,
+    SIGTERM,
+    SIGSTKFLT,
+    SIGCHLD,
+    SIGCONT,
+    SIGSTOP,
+    SIGTSTP,
+    SIGTTIN,
+    SIGTTOU,
+    SIGURG,
+    SIGXCPU,
+    SIGXFSZ,
+    SIGVTALRM,
+    SIGPROF,
+    SIGWINCH,
+    SIGIO,
+    SIGPOLL,
+    SIGPWR,
     SIGSYS,
   };
   gint highest, i;
@@ -391,6 +417,7 @@ gum_exceptor_backend_on_signal (int sig,
 
   ed.thread_id = gum_process_get_current_thread_id ();
 
+  ed.type_id = sig;
   switch (sig)
   {
     case SIGABRT:

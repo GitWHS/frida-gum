@@ -455,8 +455,8 @@ gum_tcc_cmodule_new (const gchar * source,
   tcc_set_options (state,
       "-Wall "
       "-Werror "
-      "-isystem /frida "
-      "-isystem /frida/capstone "
+      "-isystem /agent "
+      "-isystem /agent/capstone "
       "-nostdinc "
       "-nostdlib"
   );
@@ -622,8 +622,8 @@ gum_tcc_cmodule_load_header (void * opaque,
   guint i;
 
   name = path;
-  if (g_str_has_prefix (name, "/frida/"))
-    name += 7;
+  if (g_str_has_prefix (name, "/agent/"))
+    name += 8;
 
   for (i = 0; i != G_N_ELEMENTS (gum_cmodule_headers); i++)
   {
@@ -1143,7 +1143,7 @@ gum_gcc_cmodule_call_objcopy (GumGccCModule * self,
   const gchar * argv[] = {
     "objcopy",
     "-O", "binary",
-    "--only-section=.frida",
+    "--only-section=.agent",
     "a.out",
     "module",
     NULL
@@ -1197,7 +1197,7 @@ gum_write_linker_script (FILE * file,
 
   fprintf (printer.file,
       "SECTIONS {\n"
-      "  .frida 0x%zx: {\n"
+      "  .agent 0x%zx: {\n"
       "    *(.text*)\n"
       "    *(.data)\n"
       "    *(.bss)\n"

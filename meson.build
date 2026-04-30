@@ -141,8 +141,6 @@ if cc.get_define('FRIDA_VERSION') == ''
   cdata.set_quoted('FRIDA_VERSION', gum_version)
 endif
 
-extra_cflags += '-g'
-
 static = get_option('default_library') == 'static'
 if static
   extra_cflags += '-DGUM_STATIC'
@@ -609,7 +607,7 @@ configure_file(
 
 add_project_arguments(
   (cc.get_argument_syntax() == 'msvc') ? '/FI' : '-include', meson.current_build_dir() / 'config.h',
-  '-DG_LOG_DOMAIN="Frida"',
+  '-DG_LOG_DOMAIN="App"',
   '-DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_56',
   '-DG_DISABLE_DEPRECATED',
   language: languages)

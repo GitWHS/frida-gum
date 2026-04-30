@@ -69,6 +69,7 @@ struct _GumExceptionDetails
   GumExceptionMemoryDetails memory;
   GumCpuContext context;
   gpointer native_context;
+  int type_id;
 };
 
 struct _GumExceptorScope

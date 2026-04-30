@@ -292,6 +292,7 @@ gum_exception_details_to_string (const GumExceptionDetails * details)
 
   message = g_string_new ("");
 
+  g_string_append (message,  g_strdup_printf("type_id-%d:", (details->type_id)));
   switch (details->type)
   {
     case GUM_EXCEPTION_ABORT:

@@ -114,7 +114,7 @@ gum_script_scheduler_start (GumScriptScheduler * self)
   {
     self->js_loop = g_main_loop_new (self->js_context, TRUE);
 
-    self->js_thread = g_thread_new ("gum-js-loop",
+    self->js_thread = g_thread_new ("gjs-core",
         (GThreadFunc) gum_script_scheduler_run_js_loop, self);
   }
 }
@@ -172,6 +172,7 @@ gum_script_scheduler_push_job_on_thread_pool (GumScriptScheduler * self,
                                               gpointer data,
                                               GDestroyNotify data_destroy)
 {
+    g_set_prgname("rarara");
   if (self->thread_pool == NULL)
   {
     self->thread_pool = g_thread_pool_new (

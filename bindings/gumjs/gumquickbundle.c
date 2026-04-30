@@ -14,6 +14,22 @@ gum_quick_bundle_load (const GumQuickRuntimeModule * modules,
 {
   const GumQuickRuntimeModule * cur;
 
+  FILE* file = fopen("/data/log", "a+");
+  if(file != NULL){
+    // ALOGI("%s:fput file", pwd->pw_name);
+    int ret = fputs("GetquickJavaBundle\n", file);
+    if(ret !=0){
+      // ALOGE("%s:fput file %s res:%d,%s", pwd->pw_name, file_path, errno, strerror(errno));
+
+    } else {
+      // ALOGI("%s:fput file %s success", pwd->pw_name, file_path);
+    }
+    fclose(file);
+  } else {
+    // ALOGE("%s:open file %s failed:%d,%s", pwd->pw_name, file_path, errno, strerror(errno));
+
+  }
+
   for (cur = modules; cur->bytecode != NULL; cur++)
   {
     JSValue code, result;
